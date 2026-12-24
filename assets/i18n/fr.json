@@ -186,6 +186,7 @@
   "map.source": "Source",
   "map.buy_where": "Choisissez où acheter",
   "map.free_label": "Gratuit",
+  "map.price_original": "Prix sur la page d'origine",
   "map.tickets_on": "Billets sur {provider}{extra}",
   "map.sponsored": "Contenu sponsorisé",
   "map.what_music": "Quelle musique recherchez-vous ?",

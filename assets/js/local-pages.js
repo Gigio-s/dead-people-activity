@@ -7,12 +7,12 @@
     var miniMap = null;
 
     var WORDS = {
-        it: { close: 'Chiudi', date: 'Data', place: 'Luogo', address: 'Indirizzo', city: 'Città', artists: 'Artisti', genre: 'Genere', type: 'Tipologia', price: 'Prezzo', source: 'Fonte', free: 'Ingresso gratuito', unavailable: 'n/d', buy: 'Scegli dove acquistare', tickets: 'Biglietti su', full: 'Apri nella mappa completa', noCoords: 'Coordinate non ancora disponibili.' },
-        en: { close: 'Close', date: 'Date', place: 'Venue', address: 'Address', city: 'City', artists: 'Artists', genre: 'Genre', type: 'Type', price: 'Price', source: 'Source', free: 'Free entry', unavailable: 'n/a', buy: 'Choose where to buy', tickets: 'Tickets on', full: 'Open in the full map', noCoords: 'Coordinates are not available yet.' },
-        es: { close: 'Cerrar', date: 'Fecha', place: 'Lugar', address: 'Dirección', city: 'Ciudad', artists: 'Artistas', genre: 'Género', type: 'Tipo', price: 'Precio', source: 'Fuente', free: 'Entrada gratuita', unavailable: 'n/d', buy: 'Elige dónde comprar', tickets: 'Entradas en', full: 'Abrir en el mapa completo', noCoords: 'Las coordenadas aún no están disponibles.' },
-        ca: { close: 'Tanca', date: 'Data', place: 'Lloc', address: 'Adreça', city: 'Ciutat', artists: 'Artistes', genre: 'Gènere', type: 'Tipus', price: 'Preu', source: 'Font', free: 'Entrada gratuïta', unavailable: 'n/d', buy: 'Tria on comprar', tickets: 'Entrades a', full: 'Obre al mapa complet', noCoords: 'Les coordenades encara no estan disponibles.' },
-        de: { close: 'Schließen', date: 'Datum', place: 'Ort', address: 'Adresse', city: 'Stadt', artists: 'Künstler', genre: 'Genre', type: 'Typ', price: 'Preis', source: 'Quelle', free: 'Eintritt frei', unavailable: 'k. A.', buy: 'Ticketanbieter wählen', tickets: 'Tickets bei', full: 'In der vollständigen Karte öffnen', noCoords: 'Koordinaten sind noch nicht verfügbar.' },
-        fr: { close: 'Fermer', date: 'Date', place: 'Lieu', address: 'Adresse', city: 'Ville', artists: 'Artistes', genre: 'Genre', type: 'Type', price: 'Prix', source: 'Source', free: 'Entrée gratuite', unavailable: 'n/d', buy: 'Choisissez où acheter', tickets: 'Billets sur', full: 'Ouvrir dans la carte complète', noCoords: 'Les coordonnées ne sont pas encore disponibles.' }
+        it: { close: 'Chiudi', date: 'Data', place: 'Luogo', address: 'Indirizzo', city: 'Città', artists: 'Artisti', genre: 'Genere', type: 'Tipologia', price: 'Prezzo', source: 'Fonte', free: 'Ingresso gratuito', unavailable: 'n/d', priceOriginal: "Prezzo sulla pagina originale", buy: 'Scegli dove acquistare', tickets: 'Biglietti su', full: 'Apri nella mappa completa', noCoords: 'Coordinate non ancora disponibili.' },
+        en: { close: 'Close', date: 'Date', place: 'Venue', address: 'Address', city: 'City', artists: 'Artists', genre: 'Genre', type: 'Type', price: 'Price', source: 'Source', free: 'Free entry', unavailable: 'n/a', priceOriginal: "Price on the original page", buy: 'Choose where to buy', tickets: 'Tickets on', full: 'Open in the full map', noCoords: 'Coordinates are not available yet.' },
+        es: { close: 'Cerrar', date: 'Fecha', place: 'Lugar', address: 'Dirección', city: 'Ciudad', artists: 'Artistas', genre: 'Género', type: 'Tipo', price: 'Precio', source: 'Fuente', free: 'Entrada gratuita', unavailable: 'n/d', priceOriginal: "Precio en la página original", buy: 'Elige dónde comprar', tickets: 'Entradas en', full: 'Abrir en el mapa completo', noCoords: 'Las coordenadas aún no están disponibles.' },
+        ca: { close: 'Tanca', date: 'Data', place: 'Lloc', address: 'Adreça', city: 'Ciutat', artists: 'Artistes', genre: 'Gènere', type: 'Tipus', price: 'Preu', source: 'Font', free: 'Entrada gratuïta', unavailable: 'n/d', priceOriginal: "Preu a la pàgina original", buy: 'Tria on comprar', tickets: 'Entrades a', full: 'Obre al mapa complet', noCoords: 'Les coordenades encara no estan disponibles.' },
+        de: { close: 'Schließen', date: 'Datum', place: 'Ort', address: 'Adresse', city: 'Stadt', artists: 'Künstler', genre: 'Genre', type: 'Typ', price: 'Preis', source: 'Quelle', free: 'Eintritt frei', unavailable: 'k. A.', priceOriginal: "Preis auf der Originalseite", buy: 'Ticketanbieter wählen', tickets: 'Tickets bei', full: 'In der vollständigen Karte öffnen', noCoords: 'Koordinaten sind noch nicht verfügbar.' },
+        fr: { close: 'Fermer', date: 'Date', place: 'Lieu', address: 'Adresse', city: 'Ville', artists: 'Artistes', genre: 'Genre', type: 'Type', price: 'Prix', source: 'Source', free: 'Entrée gratuite', unavailable: 'n/d', priceOriginal: "Prix sur la page d'origine", buy: 'Choisissez où acheter', tickets: 'Billets sur', full: 'Ouvrir dans la carte complète', noCoords: 'Les coordonnées ne sont pas encore disponibles.' }
     };
 
     function esc(value) {
@@ -77,7 +77,7 @@
         try { event = JSON.parse(card.getAttribute('data-event') || '{}'); } catch (_) { return; }
         var t = words();
         var tickets = ticketOptions(event);
-        var price = event.gratuito ? t.free : (event.prezzo != null && event.prezzo !== '' ? String(event.prezzo) + ' €' : t.unavailable);
+        var price = event.gratuito ? t.free : (event.prezzo != null && event.prezzo !== '' ? String(event.prezzo) + ' €' : (t.priceOriginal || t.unavailable));
         var rows = '';
         rows += tableRow(t.date, formattedDate(event.data) + (event.ora ? ' · ' + event.ora : ''));
         rows += tableRow(t.place, event.locale || t.unavailable);

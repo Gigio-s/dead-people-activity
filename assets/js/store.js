@@ -168,6 +168,8 @@
     }
 
     function genresFor(product) {
+        const main = window.rvPrimaryGenre(product);
+        if (main) return [main];
         if (Array.isArray(product.genres)) return product.genres.filter(Boolean);
         return String(product.genres || '').split(',').map(value => value.trim()).filter(Boolean);
     }
@@ -184,7 +186,7 @@
     }
 
     function buildFilters() {
-        fillSelect(genreNode, products.flatMap(genresFor), t('flt.all_genres'));
+        fillSelect(genreNode, window.rvMusicGenres, t('flt.all_genres'));
         fillSelect(formatNode, products.map(product => product.subcat), t('store.all_formats'));
         fillSelect(conditionNode, products.map(product => product.condition), t('store.all_conditions'));
     }
@@ -197,7 +199,7 @@
         const safeUrl = escapeHtml(productUrl(product));
         const safeName = escapeHtml(product.name || t('store.product'));
         const safeArtist = escapeHtml(product.artist || '');
-        const safeGenres = genresFor(product).map(escapeHtml);
+        const safeGenres = [...genresFor(product),product.musicSubgenre].filter(Boolean).map(escapeHtml);
         const safeCondition = escapeHtml(product.condition || '');
         article.innerHTML = `
             <a class="store-product-image" href="${safeUrl}" data-store-product="${escapeHtml(product.id)}">

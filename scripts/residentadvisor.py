@@ -41,6 +41,7 @@ USO:
   python residentadvisor.py --approva  # pubblica gli eventi RA in coda
 """
 
+import re
 import json
 import os
 import sys
@@ -77,6 +78,16 @@ query GET_EVENT_LISTINGS($filters: FilterInputDtoInput, $pageSize: Int, $page: I
   }
 }
 """.strip()
+
+
+# Gratis solo se lo dice il titolo, e senza orari o biglietti di mezzo
+RE_GRATIS = re.compile(r"\b(free\s+(entry|entrance|admission|party)|ingresso\s+(libero|gratuito)|entrada\s+(libre|gratuita)|entr[eé]e\s+(libre|gratuite)|eintritt\s+frei)\b", re.I)
+RE_LIMITI = re.compile(r"\b(before|until|till|til|bis|fino|antes|avant|tickets?)\b|\d{1,2}[:.]\d{2}", re.I)
+
+
+def titolo_gratis(nome):
+    nome = str(nome or "")
+    return bool(RE_GRATIS.search(nome)) and not RE_LIMITI.search(nome)
 
 
 def _post_graphql(area_id, gte, lte, page, pausa):
@@ -149,7 +160,7 @@ def _to_raw(row):
         "artisti": artisti,
         "tipo": "dj-set",
         "prezzo": None,
-        "gratuito": not bool(e.get("isTicketed")),
+        "gratuito": titolo_gratis(e.get("title")),  # RA non da' il prezzo: gratis solo se lo dice il titolo
         "biglietti_url": biglietti,
         "locandina": locandina,
         "promoter": "",

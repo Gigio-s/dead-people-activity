@@ -681,7 +681,7 @@
     /* ---------- CARD / POPUP / SCHEDA ---------- */
     function cardHtml(ev) {
         var badge = ev.stato === "BURIED" ? "status-buried" : "status-live";
-        var price = ev.gratuito ? tr("map.free", "GRATIS") : (ev.prezzo ? tr("map.from_price", "da {price} €", { price: ev.prezzo }) : "");
+        var price = ev.gratuito ? tr("map.free", "GRATIS") : (ev.prezzo ? tr("map.from_price", "da {price} €", { price: ev.prezzo }) : tr("map.price_original", "Prezzo sulla pagina originale"));
         var tags = '<span class="tag">' + esc(ev.tipo) + "</span>" +
             (ev.genere || []).slice(0, 2).map(function (g) { return '<span class="tag">' + esc(g) + "</span>"; }).join("") +
             (ev.sponsorizzato ? '<span class="tag tag-spon">' + tr("map.sponsor", "Sponsor") + '</span>' : "");
@@ -695,7 +695,7 @@
             '<div class="ev-provider">' + tr("map.via", "via {provider}", { provider: fonteLabel(ev.fonte) }) + "</div></article>";
     }
     function popupHtml(ev) {
-        var price = ev.gratuito ? tr("map.free", "GRATIS") : (ev.prezzo ? tr("map.from_price", "da {price} €", { price: ev.prezzo }) : "");
+        var price = ev.gratuito ? tr("map.free", "GRATIS") : (ev.prezzo ? tr("map.from_price", "da {price} €", { price: ev.prezzo }) : tr("map.price_original", "Prezzo sulla pagina originale"));
         return '<div class="popup-card">' +
             '<span class="status-badge ' + (ev.stato === "BURIED" ? "status-buried" : "status-live") + '">' + ev.stato + "</span>" +
             "<h4>" + esc(ev.nome) + "</h4><p>" + fmtDate(ev.data) + " &middot; " + esc(ev.citta) + "</p>" +
@@ -725,7 +725,7 @@
     }
     function openDetail(id) {
         var ev = byId(id); if (!ev) return;
-        var price = ev.gratuito ? tr("map.free_entry", "Ingresso gratuito") : (ev.prezzo ? tr("map.from_price", "da {price} €", { price: ev.prezzo }) : tr("map.not_available", "n/d"));
+        var price = ev.gratuito ? tr("map.free_entry", "Ingresso gratuito") : (ev.prezzo ? tr("map.from_price", "da {price} €", { price: ev.prezzo }) : tr("map.price_original", "Prezzo sulla pagina originale"));
         var ticketLinks = ticketOptions(ev);
         var providers = uniq(ticketLinks.map(function (item) { return fonteLabel(item.fonte); }));
         var rows = [

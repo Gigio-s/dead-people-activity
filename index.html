@@ -193,7 +193,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/i18n.js?v=8"></script>
+    <script src="assets/js/i18n.js?v=30"></script>
     <script src="assets/js/pwa.js?v=1"></script>
     <script src="assets/js/main.js?v=10"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -208,7 +208,7 @@
         function fmt(d){ var p=(d||'').split('-'); if(p.length!==3) return esc(d); return p[2]+' '+(MESI[(+p[1])-1]||'')+' '+p[0]; }
         function card(ev){
             var badge = ev.stato==='BURIED' ? 'status-buried' : 'status-live';
-            var price = ev.gratuito ? 'GRATIS' : (ev.prezzo ? 'da '+ev.prezzo+' &euro;' : '');
+            var price = ev.gratuito ? 'GRATIS' : (ev.prezzo ? 'da '+ev.prezzo+' &euro;' : 'Prezzo sulla pagina originale');
             var g = (ev.genere||[]).slice(0,2).map(function(x){ return '<span class="tag">'+esc(x)+'</span>'; }).join('');
             var tags = '<span class="tag">'+esc(ev.tipo)+'</span>'+g+(ev.sponsorizzato ? '<span class="tag tag-spon">Sponsor</span>' : '');
             var place = [ev.locale, ev.citta, ev.paese].filter(function(x){ return x; }).map(esc).join(', ');

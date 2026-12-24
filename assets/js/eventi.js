@@ -199,7 +199,7 @@
         var place = [ev.locale, ev.citta, ev.paese].filter(Boolean).join(" · ");
         var genres = ev.genere.slice(0, 3);
         var price = ev.gratuito ? '<span class="event-price event-free">' + t("map.free_label") + '</span>' :
-            (ev.prezzo !== null && ev.prezzo !== undefined ? '<span class="event-price">' + t("map.from_price", { price: esc(ev.prezzo) }) + '</span>' : "");
+            (ev.prezzo !== null && ev.prezzo !== undefined ? '<span class="event-price">' + t("map.from_price", { price: esc(ev.prezzo) }) + '</span>' : '<span class="event-price event-price-original">' + t("map.price_original") + '</span>');
         var mapUrl = "mappa.html?evento=" + encodeURIComponent(ev.id);
         var ticket = safeUrl(ev.biglietti_url);
         var ticketButton = ticket ? '<a class="event-action event-ticket" href="' + esc(ticket) +

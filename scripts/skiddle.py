@@ -55,6 +55,16 @@ EVENTCODES = {"LIVE": "concerto", "CLUB": "dj-set", "FEST": "festival"}
 CC2IT = {"GB": "Regno Unito", "IE": "Irlanda"}
 
 
+# Gratis solo se lo dice il titolo, e senza orari o biglietti di mezzo
+RE_GRATIS = re.compile(r"\b(free\s+(entry|entrance|admission|party)|ingresso\s+(libero|gratuito)|entrada\s+(libre|gratuita)|entr[eé]e\s+(libre|gratuite)|eintritt\s+frei)\b", re.I)
+RE_LIMITI = re.compile(r"\b(before|until|till|til|bis|fino|antes|avant|tickets?)\b|\d{1,2}[:.]\d{2}", re.I)
+
+
+def titolo_gratis(nome):
+    nome = str(nome or "")
+    return bool(RE_GRATIS.search(nome)) and not RE_LIMITI.search(nome)
+
+
 def _apply_aff(url):
     """Applica l'affiliazione Skiddle all'URL dell'evento.
 
@@ -139,7 +149,8 @@ def _to_raw(e, tipo, cc):
 
     prezzo = e.get("entryprice")
     prezzo_txt = str(prezzo or "").strip().lower()
-    gratuito = prezzo_txt in ("0", "0.00", "free", "gratis", "")
+    # Prezzo assente = non indicato, NON gratis: il sito rimanda alla pagina originale
+    gratuito = prezzo_txt in ("0", "0.00", "free", "gratis") or (not prezzo_txt and titolo_gratis(_event_name(e)))
 
     lat = venue.get("latitude")
     lng = venue.get("longitude")
@@ -158,7 +169,7 @@ def _to_raw(e, tipo, cc):
         "genere": genere,
         "artisti": artisti,
         "tipo": tipo,
-        "prezzo": None if gratuito else prezzo,
+        "prezzo": None if gratuito or not prezzo_txt else prezzo,
         "gratuito": gratuito,
         "biglietti_url": _apply_aff(e.get("link")),
         "locandina": e.get("largeimageurl") or e.get("imageurl") or None,

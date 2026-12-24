@@ -186,6 +186,7 @@
   "map.source": "Font",
   "map.buy_where": "Tria on comprar",
   "map.free_label": "Gratuït",
+  "map.price_original": "Preu a la pàgina original",
   "map.tickets_on": "Entrades a {provider}{extra}",
   "map.sponsored": "Contingut patrocinat",
   "map.what_music": "Quina música busques?",
