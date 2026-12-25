@@ -603,40 +603,12 @@ document.addEventListener('DOMContentLoaded', () => {
         footBottom.appendChild(legal);
     }
 
-    // ---- Banner cookie (tutte le pagine) ----
-    (function cookieBar() {
-        let choice = null;
-        try { choice = localStorage.getItem('dpa_cookie_choice'); } catch (e) {}
-        if (choice) return;   // gia' scelto: niente banner
-
-        const bar = document.createElement('div');
-        bar.id = 'cookie-bar';
-        bar.style.cssText =
-            'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#000000;'
-          + 'border-top:3px dashed var(--accent-color);padding:14px 18px;display:flex;'
-          + 'gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;color:#ffffff;'
-          + 'font-family:var(--font-punk-body);font-size:0.9rem;';
-        bar.innerHTML =
-            '<span style="max-width:640px;">Usiamo cookie tecnici e, con il tuo consenso, cookie di terze parti '
-          + '(mappe e link ai biglietti/affiliati). Dettagli nella '
-          + '<a href="privacy.html" style="color:var(--accent-color);">Privacy &amp; Cookie</a>.</span>';
-
-        const mkBtn = (txt, val, primary) => {
-            const b = document.createElement('button');
-            b.textContent = txt;
-            b.style.cssText =
-                'font-family:var(--font-punk-headers);text-transform:uppercase;cursor:pointer;'
-              + 'padding:8px 16px;border:2px solid #ffffff;'
-              + (primary ? 'background:var(--accent-color);color:#ffffff;' : 'background:#000000;color:#ffffff;');
-            b.addEventListener('click', () => {
-                try { localStorage.setItem('dpa_cookie_choice', val); } catch (e) {}
-                bar.remove();
-            });
-            return b;
-        };
-        bar.appendChild(mkBtn('Rifiuta', 'reject', false));
-        bar.appendChild(mkBtn('Accetta', 'accept', true));
-        document.body.appendChild(bar);
+    // ---- Avviso cookie e statistiche (tutte le pagine): file assets/js/consenso.js ----
+    (function () {
+        var s = document.createElement('script');
+        s.src = 'assets/js/consenso.js?v=1';
+        s.async = true;
+        document.head.appendChild(s);
     })();
 
     // ---- Popup scelta lingua al primo accesso ----

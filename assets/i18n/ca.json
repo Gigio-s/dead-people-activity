@@ -490,7 +490,7 @@
   "p2.108": "Preguntes",
   "p2.109": "Per a qualsevol dubte sobre patrocinadors, col·laboracions o afiliació escriu a",
   "p2.110": "Política de privadesa i galetes de Dead People Activity: quines dades tractem, els serveis de tercers i els teus drets.",
-  "p2.111": "Última actualització: agost de 2026. -",
+  "p2.111": "Última actualització: desembre de 2026. -",
   "p2.112": "Esborrany que cal revisar amb un professional abans de la publicació definitiva.",
   "p2.113": "1. Qui som (Responsable)",
   "p2.114": "Aquest lloc és",
@@ -512,7 +512,7 @@
   "p2.130": "A la primera visita hi trobaràs un bàner per",
   "p2.131": "acceptar",
   "p2.132": "rebutjar",
-  "p2.133": "les galetes no tècniques. Pots canviar d'idea esborrant les galetes des del teu navegador.",
+  "p2.133": "les galetes no tècniques. Pots canviar d'idea en qualsevol moment amb el botó d'aquí sota o al final de les pàgines.",
   "p2.134": "4. Serveis de tercers",
   "p2.135": "Per fer funcionar el lloc ens recolzem en serveis externs, que tracten algunes dades segons les seves pròpies polítiques:",
   "p2.136": "Mapa:",
@@ -668,5 +668,7 @@
   "oasis.country.france": "França",
   "oasis.country.italy": "Itàlia",
   "oasis.country.usa": "EUA",
-  "oasis.country.ireland": "Irlanda"
+  "oasis.country.ireland": "Irlanda",
+  "ck.stat": "Galetes estadístiques",
+  "ck.stat_testo": "(només si hi consents): Google Analytics 4 (Google Ireland Ltd) compta les visites i d'on arriben; Microsoft Clarity (Microsoft Ireland Operations Ltd) mostra com es fan servir les pàgines, amb clics i desplaçament. Durada màxima de les galetes: 2 anys. Les dades es poden transferir als Estats Units amb les garanties previstes pel RGPD."
 }

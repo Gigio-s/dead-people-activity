@@ -490,7 +490,7 @@
   "p2.108": "Questions",
   "p2.109": "For any question about sponsors, partnerships or affiliate links, write to",
   "p2.110": "Dead People Activity privacy and cookie policy: what data we process, third-party services and your rights.",
-  "p2.111": "Last updated: August 2026. -",
+  "p2.111": "Last updated: December 2026. -",
   "p2.112": "Draft to be reviewed with a professional before final publication.",
   "p2.113": "1. Who we are (Data Controller)",
   "p2.114": "This site is",
@@ -512,7 +512,7 @@
   "p2.130": "On your first visit you'll find a banner to",
   "p2.131": "accept",
   "p2.132": "reject",
-  "p2.133": "non-technical cookies. You can change your mind by clearing the cookies from your browser.",
+  "p2.133": "non-technical cookies. You can change your mind at any time with the button below or at the bottom of the pages.",
   "p2.134": "4. Third-party services",
   "p2.135": "To run the site we rely on external services, which process some data according to their own policies:",
   "p2.136": "Map:",
@@ -668,5 +668,7 @@
   "oasis.country.france": "France",
   "oasis.country.italy": "Italy",
   "oasis.country.usa": "USA",
-  "oasis.country.ireland": "Ireland"
+  "oasis.country.ireland": "Ireland",
+  "ck.stat": "Analytics cookies",
+  "ck.stat_testo": "(only if you consent): Google Analytics 4 (Google Ireland Ltd) counts visits and where they come from; Microsoft Clarity (Microsoft Ireland Operations Ltd) shows how pages are used, with clicks and scrolling. Maximum cookie duration: 2 years. Data may be transferred to the United States with the safeguards required by the GDPR."
 }
