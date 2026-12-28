@@ -2,7 +2,7 @@
 """Toglie dagli eventi quello che non c'entra con i generi di Dead People Activity.
 
 Restano rock, punk, metal, indie, alternative, rap/hip-hop, techno/elettronica,
-i loro festival e le tribute/cover band (decisione di Luca, 28/12/2026).
+il pop rock, i loro festival e le tribute/cover band (decisione di Luca, 28/12/2026).
 Escono: musical e teatro, classica e colonne sonore, comicita, bambini, sport,
 pop puro, e i doppioni che sono solo un tipo di biglietto (Premium Suite, Fast Track...).
 
@@ -41,14 +41,14 @@ SEMPRE = re.compile(r"fontaines d\.?c|happy mondays|\bmeute\b|trentem.ller|charl
                     r"giant rooks|indie fridays|daft funk|^the academic|slow pulp|^meltt|^quivers|^ren$|^r.ry$|"
                     r"charlotte sands|thom rylance|willie j healey|tubular bells|brakence|pop rock night|"
                     r"^the kairos|^sofy$|^daine$|jadu heart|almost monday|nieve ella|bess atwell|"
-                    r"queen relived|pink floyd|floyds", re.I)
+                    r"queen relived|olivia rodrigo|pink floyd|floyds", re.I)
 # Pop da classifica che Ticketmaster mette sotto "Rock": fuori anche con quell'etichetta.
-POP_NOTI = re.compile(r"^(venue premium - )?(gracie abrams|olivia rodrigo|teddy swims|backstreet boys|bruno mars|xavier naidoo|"
+POP_NOTI = re.compile(r"^(venue premium - )?(gracie abrams|teddy swims|backstreet boys|bruno mars|xavier naidoo|"
                       r"xavier.s vip|take that|hilary duff|harry styles|donny osmond|big time rush|jennifer lopez|"
-                      r"westlife|john legend|tom jones|mariah carey|robbie williams|eros ramazzotti|nek\b|mod[aà]\b|"
+                      r"westlife|john legend|tom jones|mariah carey|"
                       r"elisa$|ronan keating|delta goodrem|guus meeuwis|b-brave|andreas gabalier|abbamania|"
                       r"bj.rn again|simply red|james blunt|lukas graham|mika$|charli xcx|sienna spiro|ang.le\b|"
-                      r"alex warren|diodato|david garrett|boyzlife|loreen\b|sombr\b|pop divas)|"
+                      r"alex warren|david garrett|boyzlife|loreen\b|pop divas)|"
                       r"\bk-?pop\b|stray kids|\baespa\b|enhypen|\bateez\b|babymonster", re.I)
 # Non sono eventi: sono tipi di biglietto dello stesso concerto.
 BIGLIETTO = re.compile(r"\s*(?:\||-|–|:|\()\s*(?=[^|]*\b(premium|vip|fast track|box.?seat|suite|upgrade|package|"
