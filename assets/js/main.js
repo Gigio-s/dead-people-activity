@@ -323,14 +323,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function loadCountries() {
             if (countriesPromise) return countriesPromise;
-            countriesPromise = fetch('assets/data/events.json')
+            countriesPromise = fetch('assets/data/home-events.json')
                 .then(response => { if (!response.ok) throw new Error('events'); return response.json(); })
-                .then(events => {
-                    const seen = new Set();
-                    return (Array.isArray(events) ? events : []).map(event => event.paese)
-                        .filter(country => country && !seen.has(country) && seen.add(country))
-                        .sort((a, b) => String(a).localeCompare(String(b)));
-                })
+                .then(data => data.paesi || [])
                 .catch(() => []);
             return countriesPromise;
         }
@@ -347,6 +342,12 @@ document.addEventListener('DOMContentLoaded', () => {
             loadCountries();
         }
 
+        // Nome del paese nella lingua del sito; il valore resta quello usato dalla mappa.
+        function countryLabel(country) {
+            try { return new Intl.DisplayNames([getLang()], { type: 'region' }).of(country.c) || country.n; }
+            catch (_) { return country.n; }
+        }
+
         function renderCountry() {
             bodyEl.innerHTML = '<p class="bot-msg">Carico i paesi con eventi...</p>';
             loadCountries().then(list => {
@@ -355,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         '<button type="button" class="bot-opt" data-country="">Apri la mappa</button>';
                 } else {
                     bodyEl.innerHTML = '<p class="bot-msg">In che paese?</p><div class="bot-opts bot-country-opts">' +
-                        list.map(country => '<button type="button" class="bot-opt" data-country="' + escChat(country) + '">' + escChat(country) + '</button>').join('') +
+                        list.map(country => '<button type="button" class="bot-opt" data-country="' + escChat(country.n) + '">' + escChat(countryLabel(country)) + '</button>').join('') +
                         '<button type="button" class="bot-opt" data-country="">Ovunque</button></div>';
                 }
                 bodyEl.querySelectorAll('[data-country]').forEach(button => button.addEventListener('click', () => {

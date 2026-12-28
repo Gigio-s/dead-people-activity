@@ -144,7 +144,7 @@ h1, h2, h3, h4 {
     width: clamp(150px, 24vw, 275px);
     max-width: 62vw;
     flex: 0 1 auto;
-    background: url('../img/logo-dpa.png') left center / contain no-repeat;
+    background: url('../img/logo-dpa.webp') left center / contain no-repeat;
     text-indent: -9999px;
     overflow: hidden;
     white-space: nowrap;
@@ -2793,4 +2793,13 @@ a.footer-social-icon:hover, a.footer-social-icon:focus-visible { background: var
     .home-feature-card { grid-template-columns: 1fr; transform: none; }
     .home-feature-img { order: -1; min-height: 190px; }
     .home-feature-text { padding: 26px 22px; }
+}
+
+/* Telefono: pulsanti comodi da toccare (almeno 44px) */
+@media (max-width: 900px) {
+    .hamburger { box-sizing: border-box; width: 44px; height: 44px; padding: 11px 7px; margin-right: -7px; }
+    .language-switcher-toggle, .view-btn, .crumb, .map-quick-filters .quick-filter, .bot-opt { min-height: 44px; }
+    .crumb { min-width: 44px; }
+    #ev-radius { min-height: 44px; }
+    body .ck-pref { min-height: 44px; }
 }

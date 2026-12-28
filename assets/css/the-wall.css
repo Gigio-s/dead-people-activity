@@ -13,7 +13,7 @@ body.the-wall-page {
        "DEAD PEOPLE ACTIVITY" si vedono bene. */
     background-image:
         linear-gradient(rgba(10, 10, 12, 0.80), rgba(10, 10, 12, 0.30) 45%, rgba(10, 10, 12, 0.55) 75%, rgba(10, 10, 12, 0.92)),
-        url('../img/wall/wall.png');
+        url('../img/wall/wall.webp');
     background-size: cover;
     background-position: center 32%;
     background-attachment: fixed;

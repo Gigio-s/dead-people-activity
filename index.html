@@ -149,7 +149,7 @@
             </div>
         </section>
 
-        <!-- ============ EVENTI IN EVIDENZA (data-driven da events.json) ============ -->
+        <!-- ============ EVENTI IN EVIDENZA (data-driven da home-events.json) ============ -->
         <section class="section-padding" style="background-color:#0d0d0d;">
             <div class="container">
                 <h2 class="title-underground">Eventi in Evidenza</h2>
@@ -198,7 +198,7 @@
     <script src="assets/js/main.js?v=11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-    <!-- Eventi in evidenza: fonte assets/data/events.json; events-data.js caricato solo se serve -->
+    <!-- Eventi in evidenza: file leggero assets/data/home-events.json -->
     <script>
     (function () {
         var box = document.getElementById('homeEvents');
@@ -233,16 +233,14 @@
             var sel = (up.length ? up : live).slice(0,4);
             box.innerHTML = sel.length ? sel.map(card).join('') : '<div class="ev-card" style="cursor:default;"><p class="ev-place">Nessun evento disponibile.</p></div>';
         }
-        function stats(list){
-            list = Array.isArray(list) ? list : [];
-            function uniq(arr){ var s={}; arr.forEach(function(x){ if(x) s[String(x).toLowerCase()]=1; }); return Object.keys(s).length; }
+        function stats(n){
             function set(id, val){ var el = document.getElementById(id); if(el) el.textContent = val; }
-            set('statEventi', list.length);
-            set('statCitta', uniq(list.map(function(e){ return e.citta; })));
-            set('statPaesi', uniq(list.map(function(e){ return e.paese_code || e.paese; })));
-            set('statLocali', uniq(list.map(function(e){ return e.locale; })));
+            set('statEventi', n.eventi);
+            set('statCitta', n.citta);
+            set('statPaesi', n.paesi);
+            set('statLocali', n.locali);
         }
-        function miniMap(list){
+        function miniMap(punti){
             var el = document.getElementById('homeMap');
             if (!el || typeof L === 'undefined' || el._leaflet_id) return;
             var m = L.map(el, { zoomControl:false, attributionControl:false, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false });
@@ -254,19 +252,17 @@
             var layer = (typeof L.markerClusterGroup === 'function')
                 ? L.markerClusterGroup({ showCoverageOnHover:false, maxClusterRadius:45, iconCreateFunction:function(c){ return L.divIcon({ html:'<div class="dpa-cluster">'+c.getChildCount()+'</div>', className:'dpa-cluster-wrap', iconSize:[40,40] }); } })
                 : L.layerGroup();
-            var pts = list.filter(function(e){ return typeof e.lat==='number' && typeof e.lng==='number'; });
-            var LIMIT = 350;  // anteprima leggera: campione di pin (il totale reale resta nei "Numeri")
-            if (pts.length > LIMIT) { var step = Math.ceil(pts.length / LIMIT); pts = pts.filter(function(_, i){ return i % step === 0; }); }
-            pts.forEach(function(e){
-                layer.addLayer(L.marker([e.lat, e.lng], { icon: L.divIcon({ className:'dpa-pin-wrap', html:'<span class="dpa-pin"></span>', iconSize:[14,14] }) }));
+            punti.forEach(function(p){
+                layer.addLayer(L.marker(p, { icon: L.divIcon({ className:'dpa-pin-wrap', html:'<span class="dpa-pin"></span>', iconSize:[14,14] }) }));
             });
             m.addLayer(layer);
             m.fitBounds([[34, -12], [61, 32]]);
             setTimeout(function(){ m.invalidateSize(); }, 250);
         }
-        function handle(list){ render(list); stats(list); miniMap(list); }
-        fetch('assets/data/events.json').then(function(r){ if(!r.ok) throw 0; return r.json(); })
-            .then(handle).catch(function(){ (function(){return new Promise(function(res){if(Array.isArray(window.DPA_EVENTS_FALLBACK))return res(window.DPA_EVENTS_FALLBACK);var s=document.createElement('script');s.src='assets/js/events-data.js';s.onload=function(){res(window.DPA_EVENTS_FALLBACK||[]);};s.onerror=function(){res([]);};document.head.appendChild(s);});})().then(handle); });
+        // File leggero generato da scripts/genera_seo.py insieme agli eventi.
+        fetch('assets/data/home-events.json').then(function(r){ if(!r.ok) throw 0; return r.json(); })
+            .then(function(d){ render(d.prossimi); stats(d.numeri); miniMap(d.punti); })
+            .catch(function(){ render([]); });
     })();
     </script>
 </body>

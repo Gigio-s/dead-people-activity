@@ -158,6 +158,45 @@ def write_sitemap() -> None:
     (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
 
 
+def write_home_events() -> None:
+    """File leggero per la home: numeri, prossimi eventi, punti mappa e paesi."""
+    events = json.loads((ROOT / "assets" / "data" / "events.json").read_text(encoding="utf-8"))
+    uniq = lambda values: len({str(v).lower() for v in values if v})
+    limit = (date.today() + timedelta(days=21)).isoformat()
+    per_day: dict[str, int] = {}
+    upcoming = []
+    keep = ("nome", "data", "stato", "gratuito", "prezzo", "genere", "tipo", "sponsorizzato",
+            "locale", "citta", "paese", "biglietti_url", "fonte")
+    live = [e for e in events if e.get("stato") == "LIVE" and e.get("approvazione") != "rifiutato"]
+    for event in sorted(live, key=lambda e: str(e.get("data") or "")):
+        day = str(event.get("data") or "")
+        if TODAY <= day <= limit and per_day.get(day, 0) < 4:
+            per_day[day] = per_day.get(day, 0) + 1
+            upcoming.append({key: event.get(key) for key in keep})
+    points = [[round(e["lat"], 3), round(e["lng"], 3)] for e in events
+              if isinstance(e.get("lat"), (int, float)) and isinstance(e.get("lng"), (int, float))]
+    # Stessi nomi di CODE2IT in assets/js/mappa.js: servono al filtro della mappa.
+    names = {"IT": "Italia", "ES": "Spagna", "FR": "Francia", "DE": "Germania", "GB": "Regno Unito",
+             "IE": "Irlanda", "NL": "Paesi Bassi", "BE": "Belgio", "PT": "Portogallo", "CH": "Svizzera",
+             "SE": "Svezia", "NO": "Norvegia", "DK": "Danimarca", "FI": "Finlandia", "PL": "Polonia",
+             "CZ": "Rep. Ceca", "GR": "Grecia", "HU": "Ungheria", "HR": "Croazia", "SK": "Slovacchia"}
+    countries: dict[str, str] = {}
+    for event in events:
+        code = str(event.get("paese_code") or "").upper().replace("UK", "GB")
+        if code and event.get("paese"):
+            countries.setdefault(code, names.get(code) or str(event["paese"]))
+    step = max(1, -(-len(points) // 350))
+    payload = {
+        "numeri": {"eventi": len(events), "citta": uniq(e.get("citta") for e in events),
+                   "paesi": len(countries),
+                   "locali": uniq(e.get("locale") for e in events)},
+        "paesi": [{"c": c, "n": n} for c, n in sorted(countries.items(), key=lambda x: x[1])],
+        "prossimi": upcoming, "punti": points[::step],
+    }
+    (ROOT / "assets" / "data" / "home-events.json").write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def write_drunk_events() -> None:
     """Crea il catalogo mobile leggero usato da DPA Drunk Mode."""
     source = ROOT / "assets" / "data" / "events.json"
@@ -203,6 +242,7 @@ def main() -> None:
             update_html(ROOT / filename)
     (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://deadpeopleactivity.com/sitemap.xml\n", encoding="utf-8")
     write_drunk_events()
+    write_home_events()
     write_sitemap()
     for filename in INDEXABLE:
         content = (ROOT / filename).read_text(encoding="utf-8")
