@@ -285,6 +285,8 @@ def geocode(indirizzo, citta, paese, cache):
     key = _slug(query)
     if key in cache and cache[key].get("precisione") in ("indirizzo", "locale_verificato"):
         return cache[key]["lat"], cache[key]["lng"]
+    if os.environ.get("DPA_GEOCODIFICA_DOPO"):
+        return None, None  # nel cloud ci pensa geocodifica_coordinate.py, che verifica il risultato
 
     # Tentativo online (nessuna libreria esterna: solo urllib della libreria standard)
     try:

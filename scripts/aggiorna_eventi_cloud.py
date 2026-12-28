@@ -66,6 +66,7 @@ def prepara_aree_ra():
 
 
 def main():
+    os.environ["DPA_GEOCODIFICA_DOPO"] = "1"
     prima = futuri()
     fonti = {
         "Ticketmaster": [[INGEST], [INGEST, "--approva-fonte", "ticketmaster"]],
