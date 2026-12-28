@@ -1,6 +1,6 @@
-const STATIC_CACHE = 'dpa-static-v2';
-const RUNTIME_CACHE = 'dpa-runtime-v2';
-const EVENT_CACHE = 'dpa-events-v2';
+const STATIC_CACHE = 'dpa-static-v3';
+const RUNTIME_CACHE = 'dpa-runtime-v3';
+const EVENT_CACHE = 'dpa-events-v3';
 
 const APP_SHELL = [
   '/',

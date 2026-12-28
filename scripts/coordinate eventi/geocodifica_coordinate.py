@@ -211,7 +211,7 @@ def fetch_results(url, delay):
             time.sleep(wait_for)
         try:
             completed = subprocess.run(
-                ["curl.exe", "--silent", "--show-error", "--fail", "--max-time", "30",
+                ["curl.exe" if os.name == "nt" else "curl", "--silent", "--show-error", "--fail", "--max-time", "30",
                  "--user-agent", USER_AGENT, "--header", "Accept-Language: it,en", url],
                 check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
             LAST_REQUEST_AT = time.monotonic()

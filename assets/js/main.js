@@ -2,6 +2,9 @@
  * Dead People Activity - Main Script
  */
 
+// Store in arrivo (28/12/2026): mettere true quando lo store riapre.
+const STORE_APERTO = false;
+
 document.addEventListener('DOMContentLoaded', () => {
 
     const hamburger = document.querySelector('.hamburger');
@@ -578,15 +581,24 @@ document.addEventListener('DOMContentLoaded', () => {
         header.addEventListener('mouseenter', showHeader);
     }
 
-    // Gestione invio Form "Apparire" (Simulazione Client-Side - NON collegato a un backend)
+    // Form "Apparire": nessun server. Prepara un'email vera con i dati scritti dall'utente.
     const mediaForm = document.getElementById('undergroundForm');
     if (mediaForm) {
+        const note = document.createElement('p');
+        note.className = 'form-note';
+        note.setAttribute('role', 'status');
+        mediaForm.appendChild(note);
         mediaForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            alert(getLang() === 'en'
-                ? 'Request successfully sent to the Dead People Activity archive. Your data will be processed for the European register.'
-                : 'Richiesta inviata con successo all\'archivio di Dead People Activity. I dati verranno elaborati per il registro europeo.');
-            mediaForm.reset();
+            const lines = Array.from(mediaForm.querySelectorAll('.form-control')).map(field => {
+                const label = mediaForm.querySelector('label[for="' + field.id + '"]');
+                const value = field.tagName === 'SELECT' ? field.options[field.selectedIndex].text : field.value;
+                return (label ? label.textContent.replace('*', '').trim() : field.id) + ': ' + value;
+            });
+            const name = document.getElementById('nome');
+            note.textContent = window.DPA_I18N ? window.DPA_I18N.t('form.mailopen') : 'Si apre la tua app email: premi Invia.';
+            window.location.href = 'mailto:info@deadpeopleactivity.com?subject=' +
+                encodeURIComponent('DPA: ' + (name ? name.value : '')) + '&body=' + encodeURIComponent(lines.join('\n'));
         });
     }
 
@@ -650,7 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---- Attiva assistente e motore multilingua ----
     injectGlobalChatbot();
-    injectGlobalCart();
+    if (STORE_APERTO) injectGlobalCart();
     injectBackToTop();
     injectDrunkModeEntry();
     if (window.DPA_I18N) window.DPA_I18N.init();

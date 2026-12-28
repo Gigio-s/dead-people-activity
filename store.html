@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="assets/css/style.css?v=25">
     <link rel="icon" type="image/png" href="assets/img/dpa%20no%20sfondo.png?v=2">
     <!-- SEO:START -->
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://deadpeopleactivity.com/store.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Dead People Activity">
@@ -26,7 +26,7 @@
     <meta name="twitter:image" content="https://deadpeopleactivity.com/assets/img/foto%20per%20sfondo%20index/sfondo%20index.jpg">
     <!-- SEO:END -->
 </head>
-<body class="store-page">
+<body>
     <header class="header">
         <div class="container nav-container">
             <a href="index.html" class="logo">Dead People <span>Activity</span></a>
@@ -59,77 +59,18 @@
         </div>
     </header>
 
-    <main class="page-wrapper store-page">
-        <section class="store-catalog-hero">
+    <main class="page-wrapper">
+        <section class="hero">
             <div class="container">
-                <p class="store-kicker">Dead People Activity · Shop</p>
-                <h1 data-i18n="store.catalog_heading">Catalogo musicale</h1>
-                <p data-i18n="store.catalog_note">Vinili, CD, cassette e produzioni indipendenti selezionate dalla scena.</p>
-            </div>
-        </section>
-
-        <section class="store-catalog-section" aria-label="Catalogo prodotti">
-            <div class="container store-catalog-container">
-                <div class="store-filter-panel">
-                    <div class="store-filter-controls">
-                        <label class="store-filter-field store-search-label">
-                            <span class="store-filter-caption" data-i18n="store.search_label">Cerca nel catalogo</span>
-                            <input id="store-search" type="search" data-i18n-placeholder="store.search_placeholder" placeholder="Cerca artista, titolo o formato…" autocomplete="off">
-                        </label>
-                        <label class="store-filter-field store-select-field"><span class="store-filter-caption" data-i18n="store.genre">Genere</span><select id="store-genre"><option value="" data-i18n="flt.all_genres">Tutti i generi</option></select></label>
-                        <label class="store-filter-field store-select-field"><span class="store-filter-caption" data-i18n="store.format">Formato</span><select id="store-format"><option value="" data-i18n="store.all_formats">Tutti i formati</option></select></label>
-                        <label class="store-filter-field store-select-field"><span class="store-filter-caption" data-i18n="store.condition">Condizione</span><select id="store-condition"><option value="" data-i18n="store.all_conditions">Tutte le condizioni</option></select></label>
-                        <label class="store-filter-field store-select-field store-sort-field">
-                            <span class="store-filter-caption" data-i18n="store.sort_label">Ordina per</span>
-                            <select id="store-sort">
-                                <option value="catalog" data-i18n="store.sort_catalog">Ordine catalogo</option>
-                                <option value="name-asc" data-i18n="store.sort_name_asc">Nome: A–Z</option>
-                                <option value="name-desc" data-i18n="store.sort_name_desc">Nome: Z–A</option>
-                                <option value="price-asc" data-i18n="store.sort_price_asc">Prezzo: dal più basso</option>
-                                <option value="price-desc" data-i18n="store.sort_price_desc">Prezzo: dal più alto</option>
-                            </select>
-                        </label>
-                    </div>
+                <h1 data-i18n="soon.store_h">Store in arrivo.</h1>
+                <p data-i18n="soon.store_p">Stiamo preparando il nuovo store di Dead People Activity. Per ora non si possono fare ordini.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:15px; margin-top:10px;">
+                    <a href="mappa.html" class="btn">Esplora la Mappa</a>
+                    <a href="https://www.instagram.com/deadpeopleactivity/" class="btn" target="_blank" rel="noopener me" data-i18n="soon.follow">Seguici su Instagram</a>
                 </div>
-                <p id="store-feedback" class="store-feedback" aria-live="polite">Caricamento catalogo…</p>
-                <div id="store-products" class="store-products"></div>
             </div>
         </section>
     </main>
-
-    <button id="store-cart-open" class="store-cart-fab" type="button" aria-label="Apri carrello">
-        <span aria-hidden="true">🛒</span><span id="store-cart-count">0</span>
-    </button>
-    <div id="store-product-modal" class="store-overlay" hidden>
-        <div class="store-dialog store-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="store-modal-title" tabindex="-1">
-            <button class="store-dialog-close" type="button" data-store-close="product" aria-label="Chiudi">×</button>
-            <div class="store-detail-image"><img id="store-modal-image" src="" alt=""></div>
-            <div class="store-detail-content">
-                <p id="store-modal-format" class="store-detail-kicker"></p>
-                <h2 id="store-modal-title"></h2>
-                <p id="store-modal-artist" class="store-detail-artist"></p>
-                <p id="store-modal-description" class="store-detail-description"></p>
-                <dl id="store-modal-facts" class="store-detail-facts"></dl>
-                <div class="store-detail-purchase">
-                    <strong id="store-modal-price"></strong>
-                    <span id="store-modal-availability"></span>
-                    <label for="store-modal-quantity" data-i18n="store.quantity">Quantità</label>
-                    <input id="store-modal-quantity" type="number" min="1" step="1" value="1">
-                    <button id="store-modal-add" class="store-action" type="button" data-i18n="store.add_cart">Aggiungi al carrello</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div id="store-cart-modal" class="store-overlay" hidden>
-        <div class="store-dialog store-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="store-cart-title" tabindex="-1">
-            <button class="store-dialog-close" type="button" data-store-close="cart" aria-label="Chiudi">×</button>
-            <h2 id="store-cart-title" data-i18n="store.cart">Carrello</h2>
-            <div id="store-cart-items"></div>
-            <div class="store-cart-total"><span data-i18n="store.subtotal">Subtotale</span><strong id="store-cart-total">€ 0,00</strong></div>
-            <p class="store-cart-shipping" data-i18n="store.shipping_later">La spedizione viene calcolata al checkout.</p>
-            <a class="store-action store-cart-checkout" href="checkout.html" data-i18n="store.checkout">Vai al checkout</a>
-        </div>
-    </div>
 
     <footer class="footer">
         <div class="container footer-grid">
@@ -159,9 +100,7 @@
             <p>&copy; 2026 Dead People Activity. Tutti i diritti riservati. Testi, contenuti e marchio non possono essere copiati o riprodotti senza autorizzazione. Keep it underground.</p>
         </div>
     </footer>
-    <script src="assets/js/i18n.js?v=30"></script>
-    <script src="assets/js/main.js?v=10"></script>
-    <script src="assets/js/music-genres.js"></script>
-<script src="assets/js/store.js?v=7"></script>
+    <script src="assets/js/i18n.js?v=31"></script>
+    <script src="assets/js/main.js?v=11"></script>
 </body>
 </html>
