@@ -1,7 +1,39 @@
 /* ==========================================================================
    1. IMPORTAZIONE FONT UNDERGROUND (Da Google Fonts)
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&display=swap');
+/* Font ospitati sul sito: nessun contatto con Google */
+@font-face {
+  font-family: 'Permanent Marker';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../fonts/permanent-marker-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2212;
+}
+@font-face {
+  font-family: 'Permanent Marker';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../fonts/permanent-marker-extra-400-normal.woff2') format('woff2');
+  unicode-range: U+141-142, U+160-161, U+178, U+17D-17E, U+2C7, U+2D8-2D9, U+2DB, U+2DD, U+2030, U+2206, U+2248, U+FB01-FB02;
+}
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../fonts/special-elite-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../fonts/special-elite-extra-400-normal.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+1FC-1FF, U+237, U+2C7, U+2D8-2D9, U+2DB, U+2DD, U+312, U+315, U+326, U+3BC, U+1E80-1E85, U+1EF2-1EF3, U+2020-2021, U+2030, U+2202, U+220F, U+2248, U+2260, U+FB01-FB02;
+}
 
 :root {
     --bg-color: #0f0f11;          /* Nero asfalto opaco, morbido per la vista */
