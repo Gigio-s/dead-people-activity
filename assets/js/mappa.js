@@ -35,6 +35,7 @@
     // mappa.html?q=Queen  -> eventi con quell'artista (parola intera)
     // mappa.html?q=Queen&tribute=1 -> solo tribute / cover band di quell'artista
     var urlArtist = null, urlTribute = false;
+    var soloLocali = false, LOCALI = null, localiCluster = null; // vista "Locali" (assets/data/locali.json)
     var quickFilter = "all"; // tutti | rock | rap | electronic | festival
 
     function tr(key, fallback, variables) {
@@ -455,9 +456,104 @@
         return importanceSort(applyBaseFilters(ALL)).slice(0, 12);
     }
 
+    /* ---------- LOCALI ---------- */
+    function toggleLocali(on) {
+        soloLocali = on;
+        var b = document.getElementById("venuesToggle");
+        if (b) { b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
+        if (on && quickFilter === "festival") { quickFilter = "all"; syncQuickFilters(); }
+        if (!on) { if (localiCluster) localiCluster.clearLayers(); refreshCurrent(); return; }
+        if (LOCALI) { refreshCurrent(); return; }
+        fetch("assets/data/locali.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (lista) {
+            var indice = {};
+            lista.forEach(function (l, i) {
+                l._i = i; l.paese = CODE2IT[l.paese_code] || l.paese_code; l.prossimi = [];
+                l.nomi.forEach(function (n) { var k = l.paese + "|" + n; (indice[k] || (indice[k] = [])).push(l); });
+            });
+            ALL.forEach(function (e) {
+                if (e.stato === "BURIED") return;
+                (indice[e.paese + "|" + String(e.locale || "").trim().toLowerCase()] || []).forEach(function (l) {
+                    // stesso nome in citta' diverse: conta solo il locale vicino
+                    if (hasCoords(e) ? haversine(l.lat, l.lng, e.lat, e.lng) < 1 : e.citta === l.citta) l.prossimi.push(e);
+                });
+            });
+            lista.forEach(function (l) { l.prossimi.sort(function (a, b) { return a.data < b.data ? -1 : 1; }); });
+            LOCALI = lista;
+            if (soloLocali) refreshCurrent();
+        }).catch(function () { toggleLocali(false); });
+    }
+    function localiVisibili() {
+        var q = (val("q-search") || "").trim().toLowerCase(), g = val("f-genere"), centro = cityCenters[country + "|" + city];
+        return (LOCALI || []).filter(function (l) {
+            if (g && l.generi.indexOf(g) === -1) return false;
+            if (level === "search") return (l.nome + " " + l.citta).toLowerCase().indexOf(q) !== -1;
+            if (level === "vicino") return userPos && haversine(userPos.lat, userPos.lng, l.lat, l.lng) <= 150;
+            if (level === "zona" && centro) return haversine(centro.lat, centro.lng, l.lat, l.lng) <= Math.max(radiusKm(), 15);
+            return !country || l.paese === country;
+        }).sort(function (a, b) { return b.prossimi.length - a.prossimi.length || b.serate - a.serate; });
+    }
+    function drawLocali() {
+        if (!localiCluster) localiCluster = L.markerClusterGroup({
+            showCoverageOnHover: false, maxClusterRadius: 45,
+            iconCreateFunction: function (c) { return L.divIcon({ html: '<div class="dpa-cluster venue">' + c.getChildCount() + "</div>", className: "dpa-cluster-wrap", iconSize: [40, 40] }); }
+        });
+        localiCluster.clearLayers();
+        localiVisibili().forEach(function (l) {
+            var m = L.marker([l.lat, l.lng], { icon: L.divIcon({ className: "dpa-pin-wrap", html: '<span class="dpa-pin venue genre-' + l.generi[0] + '"></span>', iconSize: [22, 22], iconAnchor: [11, 11] }) });
+            m.bindPopup(function () { return popupLocale(l); }, { className: "dpa-popup", minWidth: 220, maxWidth: 270, autoPanPaddingTopLeft: [12, 62], autoPanPaddingBottomRight: [12, 12] });
+            l._m = m;
+            localiCluster.addLayer(m);
+        });
+        if (!map.hasLayer(localiCluster)) map.addLayer(localiCluster);
+    }
+    function popupLocale(l) {
+        var box = document.createElement("div");
+        box.className = "popup-card";
+        box.innerHTML = "<h4>" + esc(l.nome) + "</h4><p>" + esc(l.indirizzo || l.citta) + "</p>" +
+            "<p>" + l.generi.map(function (g) { return esc(genreFamilyLabel(g)); }).join(" &middot; ") + "</p>" +
+            (l.prossimi.length ? '<p class="popup-provider">' + tr("map.venue_next", "Prossime serate") + ":</p>" + l.prossimi.slice(0, 2).map(function (e, i) {
+                return '<button type="button" class="popup-night" data-n="' + i + '">' + fmtDate(e.data) + " &middot; " + esc(e.nome) + "</button>";
+            }).join("") : "<p>" + tr("map.venue_none", "Nessuna serata in elenco per ora.") + "</p>") +
+            '<a class="popup-detail" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.lat + "," + l.lng) + '">' + tr("map.venue_go", "Portami lì ↗") + "</a>";
+        box.querySelectorAll(".popup-night").forEach(function (b) {
+            b.addEventListener("click", function () { openDetail(l.prossimi[+b.getAttribute("data-n")].id); });
+        });
+        return box;
+    }
+    function cardLocale(l) {
+        return '<article class="ev-card genre-' + l.generi[0] + '" data-locale="' + l._i + '">' +
+            '<h3 class="ev-name">' + esc(l.nome) + '</h3><p class="ev-place">' + esc(l.citta) + (l.citta ? ", " : "") + esc(displayCountry(l.paese)) + "</p>" +
+            '<div class="ev-tags genre-color-tags">' + l.generi.map(function (g) { return '<span class="tag">' + esc(genreFamilyLabel(g)) + "</span>"; }).join("") + "</div>" +
+            '<div class="ev-foot">' + (l.prossimi.length ? tr("map.venue_next", "Prossime serate") + ": " + l.prossimi.length : tr("map.venue_none", "Nessuna serata in elenco per ora.")) + "</div>" +
+            (l.serate ? '<div class="ev-provider">' + tr("map.venue_nights", "{count} serate censite", { count: l.serate }) + "</div>" : "") + "</article>";
+    }
+    function renderLocali() {
+        var list = localiVisibili(), title = document.getElementById("listTitle"), hint = document.getElementById("listHint");
+        var count = document.getElementById("listCount"), cont = document.getElementById("eventsList"), mostrati = LIST_PAGE;
+        if (title) title.textContent = tr("map.venue_title", "Dove si suona");
+        if (hint) hint.textContent = level === "vicino" ? tr("map.near_you", "Vicino a te") : (city || (country ? displayCountry(country) : tr("map.europe", "Europa")));
+        if (count) count.textContent = tr(list.length === 1 ? "map.venue_one" : "map.venue_many", list.length === 1 ? "{count} locale" : "{count} locali", { count: list.length });
+        if (!cont) return;
+        if (!list.length) { cont.innerHTML = '<p class="empty">' + tr("map.venue_empty", "Nessun locale con questi filtri.") + "</p>"; return; }
+        (function disegna() {
+            cont.innerHTML = list.slice(0, mostrati).map(cardLocale).join("") + (mostrati < list.length ? '<button type="button" class="btn btn-block list-more">' + esc(tr("map.venue_more", "Mostra altri locali ({shown} di {total})", { shown: mostrati, total: list.length })) + "</button>" : "");
+            var altri = cont.querySelector(".list-more");
+            if (altri) altri.addEventListener("click", function () { var y = cont.scrollTop; mostrati += LIST_PAGE; disegna(); cont.scrollTop = y; });
+            cont.querySelectorAll("[data-locale]").forEach(function (el) {
+                el.addEventListener("click", function () {
+                    var l = LOCALI[+el.getAttribute("data-locale")];
+                    map.setView([l.lat, l.lng], 16);
+                    document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+                    localiCluster.zoomToShowLayer(l._m, function () { l._m.openPopup(); });
+                });
+            });
+        }());
+    }
+
     /* ---------- MARKER ---------- */
     function drawMarkers(evs) {
         cluster.clearLayers();
+        if (soloLocali) return; // nella vista Locali i pin degli eventi restano spenti
         evs.forEach(function (ev) {
             // Salta eventi senza coordinate valide: L.marker([null,null]) lancerebbe
             // un errore e bloccherebbe lo zoom del paese.
@@ -575,6 +671,7 @@
 
     /* ---------- LISTA ---------- */
     function renderList() {
+        if (soloLocali && LOCALI) { drawLocali(); renderLocali(); return; }
         var list = currentDataset();
         var hint = document.getElementById("listHint");
         var title = document.getElementById("listTitle");
@@ -816,9 +913,12 @@
                 refreshCurrent();
             });
         });
+        var vt = document.getElementById("venuesToggle");
+        if (vt) vt.addEventListener("click", function () { toggleLocali(!soloLocali); });
         document.querySelectorAll("[data-quick-filter]").forEach(function (button) {
             button.addEventListener("click", function () {
                 quickFilter = button.getAttribute("data-quick-filter") || "all";
+                if (soloLocali && quickFilter === "festival") toggleLocali(false);
                 if (quickFilter === "festival" || quickFilter === "all") {
                     setSel("f-genere", "");
                     setSel("f-tipo", "");

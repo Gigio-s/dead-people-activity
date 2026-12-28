@@ -2130,6 +2130,16 @@ select, input, textarea, .form-control { max-width: 100%; }
 .map-quick-filters .quick-all i { background: #ffffff; }
 .map-quick-filters .quick-festival i { background: #ff2a2a; }
 .map-quick-filters .quick-festival.active { border-color: #ff2a2a; }
+.map-quick-filters .quick-venues i { background: #000000; border: 2px solid #ffffff; transform: none; }
+.map-quick-filters .quick-venues.active { border-color: #ffffff; background: var(--accent-color); color: #ffffff; }
+.dpa-pin.venue { transform: none; }
+.dpa-cluster.venue { border-radius: 0; border-color: #ffffff; }
+.dpa-popup a.popup-detail { display: inline-block; color: #ffffff; text-decoration: none; }
+.popup-night {
+    display: block; width: 100%; min-height: 40px; margin: 5px 0; padding: 6px 8px;
+    background: transparent; color: #ffffff; border: 1px dashed #777777;
+    font-family: var(--font-punk-body); font-size: 0.8rem; text-align: left; cursor: pointer;
+}
 @media (max-width: 620px) {
     .map-quick-filters { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
     .map-quick-filters .quick-filter { flex: 0 0 auto; min-height: 38px; }

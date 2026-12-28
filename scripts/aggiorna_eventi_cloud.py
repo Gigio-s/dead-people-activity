@@ -107,6 +107,7 @@ def main():
         sys.exit("Nessuna fonte ha funzionato: niente pubblicazione.")
     if dopo < prima * SOGLIA:
         sys.exit("Eventi crollati: niente pubblicazione, serve un controllo.")
+    esegui("genera_locali.py")  # locali sulla mappa: se fallisce resta l'elenco precedente
     obbligatorio("genera_pagine_locali.py")
     obbligatorio("genera_seo.py")
 
