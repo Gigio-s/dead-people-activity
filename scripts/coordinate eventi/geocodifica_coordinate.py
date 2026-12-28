@@ -6,6 +6,7 @@ identificabile. Applica soltanto risultati coerenti con Paese, città e locale/i
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -35,6 +36,10 @@ COUNTRY_CODES = {
 }
 ADMIN_TYPES = {"city", "town", "village", "municipality", "county", "state",
                "administrative", "country", "postcode", "suburb", "neighbourhood"}
+# Resident Advisor a volte da una zona o una regione al posto della citta.
+ZONE = {"all", "north", "south", "east", "west", "central", "north east", "north west",
+        "south east", "south west", "sicily", "sardinia", "french riviera", "ibiza",
+        "north rhine westphalia", "baden wurttemberg"}
 LAST_REQUEST_AT = 0.0
 SECRET_RE = re.compile(
     r"\b(tba|tbd|secret(?:\s+location)?|location\s+only|announced\s+to|"
@@ -74,7 +79,33 @@ def token_overlap(left, right):
     return len(wanted & tokens(right)) / len(wanted)
 
 
+def is_zona(evento):
+    return norm(evento.get("citta")) in ZONE
+
+
+def distanza_m(a, b):
+    lat1, lon1, lat2, lon2 = (math.radians(float(v)) for v in
+                              (a["lat"], a["lon"], b["lat"], b["lon"]))
+    x = (lon2 - lon1) * math.cos((lat1 + lat2) / 2)
+    return 6371000 * math.hypot(x, lat2 - lat1)
+
+
+def via_e_numero(evento):
+    """Solo via e civico: 'Via Modena, 55 10153 Torino TO, Italy' -> 'Via Modena 55'."""
+    parti = [x.strip() for x in re.split(r"[,;]| - ", str(evento.get("indirizzo") or "")) if x.strip()]
+    if not parti:
+        return ""
+    via = parti[0]
+    if not re.search(r"\d", via) and len(parti) > 1:
+        civico = re.match(r"(\d{1,4}\s?[a-zA-Z]?)(?=\s|/|$)", parti[1])
+        if civico:
+            via += " " + civico.group(1).strip()
+    return via
+
+
 def city_candidates(evento):
+    if is_zona(evento):
+        return []
     raw = str(evento.get("citta") or "").strip()
     values = [raw]
     values.extend(re.findall(r"\(([^)]+)\)", raw))
@@ -84,6 +115,10 @@ def city_candidates(evento):
 
 def postcode(evento):
     haystack = " ".join(str(evento.get(key) or "") for key in ("indirizzo", "locale"))
+    if expected_country(evento) == "nl":
+        olanda = re.search(r"\b(\d{4})\s?([A-Z]{2})\b", haystack)
+        if olanda:
+            return " ".join(olanda.groups())
     for pattern in POSTCODE_PATTERNS:
         match = pattern.search(haystack)
         if match:
@@ -124,6 +159,10 @@ def result_score(evento, result):
                             "suburb", "city_district", "state_district"))
     city_ok = any(similarity(city, city_result) >= 0.62 or norm(city) in norm(display)
                   for city in city_candidates(evento))
+    if not city_ok:  # la citta vera puo essere scritta nell'indirizzo (Riccione, Molenbeek...)
+        testo = f" {norm(evento.get('indirizzo'))} "
+        city_ok = any(len(norm(address.get(k))) > 3 and f" {norm(address.get(k))} " in testo
+                      for k in ("city", "town", "village", "municipality"))
     wanted_postcode = norm(postcode(evento))
     result_postcode = norm(address.get("postcode"))
     postcode_ok = bool(wanted_postcode and result_postcode and wanted_postcode == result_postcode)
@@ -132,7 +171,8 @@ def result_score(evento, result):
 
     score = 4 + (3 if city_ok else 0) + (4 if postcode_ok else 0)
     venue_sim = similarity(evento.get("locale"), result.get("name") or display.split(",")[0])
-    address_overlap = token_overlap(evento.get("indirizzo"), display)
+    address_overlap = max(token_overlap(evento.get("indirizzo"), display),
+                          token_overlap(re.sub(r"\d+\w*", " ", via_e_numero(evento)), display))
     wanted_number = house_number(evento.get("indirizzo"))
     result_number = norm(address.get("house_number"))
     if wanted_number and result_number and wanted_number != result_number:
@@ -171,12 +211,20 @@ def search_attempts(evento):
     country = str(evento.get("paese") or "").strip()
     code = expected_country(evento)
     post = postcode(evento)
+    via = via_e_numero(evento)
     common = {"format": "jsonv2", "limit": 8, "addressdetails": 1,
               "namedetails": 1, "dedupe": 1}
     if code:
         common["countrycodes"] = code
 
     attempts = []
+    if via and post:
+        attempts.append(("via_e_cap", dict(common, street=via, postalcode=post)))
+    if via:
+        for city in city_candidates(evento)[:1]:
+            attempts.append(("via_e_citta", dict(common, q=", ".join(v for v in (via, city, country) if v))))
+    if address and is_zona(evento):
+        attempts.append(("indirizzo_libero", dict(common, q=address)))
     for city in city_candidates(evento):
         if address:
             structured = dict(common, street=address, city=city)
@@ -188,7 +236,7 @@ def search_attempts(evento):
         if venue:
             attempts.append(("locale_citta", dict(common, q=", ".join(
                 value for value in (venue, city, country) if value))))
-    for query in search_queries(evento):
+    for query in ([] if is_zona(evento) else search_queries(evento)):
         attempts.append(("ricerca_completa", dict(common, q=query)))
 
     unique = []
@@ -198,7 +246,7 @@ def search_attempts(evento):
         if signature not in seen:
             seen.add(signature)
             unique.append((mode, params))
-    return unique
+    return unique[:5]
 
 
 def fetch_results(url, delay):
@@ -212,7 +260,7 @@ def fetch_results(url, delay):
         try:
             completed = subprocess.run(
                 ["curl.exe" if os.name == "nt" else "curl", "--silent", "--show-error", "--fail", "--max-time", "30",
-                 "--user-agent", USER_AGENT, "--header", "Accept-Language: it,en", url],
+                 "--user-agent", USER_AGENT, "--header", "Accept-Language: en", url],
                 check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
             LAST_REQUEST_AT = time.monotonic()
             return json.loads(completed.stdout)
@@ -237,7 +285,9 @@ def lookup(evento, delay):
         results = fetch_results(url, delay)
         ranked = sorted(((result_score(evento, item), item) for item in results),
                         key=lambda pair: pair[0], reverse=True)
-        if ranked and ranked[0][0] >= 10 and (len(ranked) == 1 or ranked[0][0] >= ranked[1][0] + 2):
+        if ranked and ranked[0][0] >= 10 and all(
+                ranked[0][0] >= altro[0] + 2 or distanza_m(ranked[0][1], altro[1]) <= 200
+                for altro in ranked[1:]):
             best_score, best = ranked[0]
             return {"status": "verificato", "lat": float(best["lat"]),
                     "lng": float(best["lon"]), "score": best_score,
@@ -261,7 +311,7 @@ def should_retry(result, retry_days):
         return True
 
 
-def run(limit, apply_changes, delay, retry_days=7, event_type="", source_prefix=""):
+def run(limit, apply_changes, delay, retry_days=7, event_type="", source_prefix="", max_minuti=0):
     eventi = ingest._load_json(ingest.EVENTS_JSON, [])
     cache = ingest._load_json(CACHE_PATH, {})
     grouped = {}
@@ -271,10 +321,20 @@ def run(limit, apply_changes, delay, retry_days=7, event_type="", source_prefix=
         if source_prefix and not str(evento.get("fonte") or "").startswith(source_prefix):
             continue
         if not coordinate_eventi.coord(evento):
-            grouped.setdefault(venue_key(evento), evento)
+            grouped.setdefault(venue_key(evento), []).append(evento)
+    # Prima i locali con piu eventi in arrivo, poi quelli con la data piu vicina.
+    oggi = datetime.now().date().isoformat()
+    futuri = {k: [e for e in v if str(e.get("data_fine") or e.get("data") or "") >= oggi]
+              for k, v in grouped.items()}
+    grouped = {k: v[0] for k, v in sorted(futuri.items(), key=lambda kv: (
+        -len(kv[1]), min((str(e.get("data")) for e in kv[1]), default=""))) if v}
+    inizio = time.monotonic()
 
     requested = 0
     for key, sample in grouped.items():
+        if max_minuti and time.monotonic() - inizio > max_minuti * 60:
+            print("Tempo massimo raggiunto: i locali rimasti alla prossima esecuzione.")
+            break
         cached = cache.get(key, {})
         if cached.get("status") == "verificato" or not should_retry(cached, retry_days) or requested >= limit:
             continue
@@ -287,7 +347,8 @@ def run(limit, apply_changes, delay, retry_days=7, event_type="", source_prefix=
             break
         except Exception as exc:
             cache[key] = {"status": "errore", "errore": str(exc)}
-        requested += 1
+        if cache[key].get("status") != "in_attesa_indirizzo":
+            requested += 1
         ingest._save_json(CACHE_PATH, cache)
         print(f"[{requested}/{min(limit, len(grouped))}] {sample.get('locale')} - {cache[key].get('status')}", flush=True)
 
@@ -325,6 +386,9 @@ if __name__ == "__main__":
                         help="dopo quanti giorni riprovare i risultati incerti")
     parser.add_argument("--tipo", default="", help="interroga soltanto questo tipo di evento")
     parser.add_argument("--fonte-prefisso", default="", help="interroga soltanto fonti con questo prefisso")
+    parser.add_argument("--max-minuti", type=int, default=0,
+                        help="si ferma dopo questi minuti e applica quanto trovato")
     args = parser.parse_args()
     run(max(0, args.limit), args.apply, max(1.1, args.delay),
-        max(1, args.retry_incerti_giorni), args.tipo, args.fonte_prefisso)
+        max(1, args.retry_incerti_giorni), args.tipo, args.fonte_prefisso,
+        args.max_minuti)

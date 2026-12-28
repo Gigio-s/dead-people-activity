@@ -60,8 +60,8 @@ def main():
 
     obbligatorio(INGEST, "--archivia-passati")
     obbligatorio("coordinate eventi/coordinate_eventi.py", "--apply")
-    if not esegui("coordinate eventi/geocodifica_coordinate.py", "--apply", "--limit", "100",
-                  "--delay", "2.5", "--retry-incerti-giorni", "7", minuti=40):
+    if not esegui("coordinate eventi/geocodifica_coordinate.py", "--apply", "--limit", "1500",
+                  "--delay", "1.5", "--retry-incerti-giorni", "30", "--max-minuti", "100", minuti=120):
         esito["Coordinate"] = "saltate, si riprova la prossima settimana"
     dopo = futuri()
     righe = [f"Eventi futuri: {prima} -> {dopo}"] + [f"{k}: {v}" for k, v in esito.items()]
