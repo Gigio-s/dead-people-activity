@@ -586,7 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mediaForm) {
         const note = document.createElement('p');
         note.className = 'form-note';
-        note.setAttribute('role', 'status');
+        note.setAttribute('role', 'status'); note.hidden = true;
         mediaForm.appendChild(note);
         mediaForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -596,6 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return (label ? label.textContent.replace('*', '').trim() : field.id) + ': ' + value;
             });
             const name = document.getElementById('nome');
+            note.hidden = false;
             note.textContent = window.DPA_I18N ? window.DPA_I18N.t('form.mailopen') : 'Si apre la tua app email: premi Invia.';
             window.location.href = 'mailto:info@deadpeopleactivity.com?subject=' +
                 encodeURIComponent('DPA: ' + (name ? name.value : '')) + '&body=' + encodeURIComponent(lines.join('\n'));
