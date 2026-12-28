@@ -53,6 +53,7 @@ jobs:
           git config user.name "dpa-eventi"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- assets/data/events.json assets/data/events_archivio.json assets/data/drunk-events.json assets/data/home-events.json assets/data/events-web.json assets/data/seo_local_manifest.json assets/js/events-data.js robots.txt sitemap.xml ca de en es fr it
+          if [ -f scripts/ra_aree.txt ]; then git add scripts/ra_aree.txt; fi
           if git diff --cached --quiet; then echo "Nessuna novita"; exit 0; fi
           git commit -m "Aggiornamento settimanale eventi (cloud)"
           git stash --include-untracked || true

@@ -41,6 +41,7 @@ ZONE = {"all", "north", "south", "east", "west", "central", "north east", "north
         "south east", "south west", "sicily", "sardinia", "french riviera", "ibiza",
         "north rhine westphalia", "baden wurttemberg"}
 LAST_REQUEST_AT = 0.0
+METODO = 2  # da aumentare quando la ricerca migliora: gli incerti si riprovano subito
 SECRET_RE = re.compile(
     r"\b(tba|tbd|secret(?:\s+location)?|location\s+only|announced\s+to|"
     r"private\s+location|underground\s+rave)\b", re.I)
@@ -294,7 +295,7 @@ def lookup(evento, delay):
                     "display_name": best.get("display_name"), "query": params,
                     "modalita": mode, "checked_at": checked_at,
                     "precisione": "indirizzo_verificato" if evento.get("indirizzo") else "locale_verificato"}
-    return {"status": "incerto", "checked_at": checked_at,
+    return {"status": "incerto", "metodo": METODO, "checked_at": checked_at,
             "retry_after": (datetime.now() + timedelta(days=7)).isoformat(timespec="seconds")}
 
 
@@ -302,6 +303,8 @@ def should_retry(result, retry_days):
     status = result.get("status")
     if status not in ("incerto", "errore"):
         return status not in ("verificato", "in_attesa_indirizzo")
+    if status == "incerto" and result.get("metodo") != METODO:
+        return True
     checked = result.get("checked_at")
     if not checked:
         return True  # cache precedente: esegue una volta la nuova ricerca avanzata

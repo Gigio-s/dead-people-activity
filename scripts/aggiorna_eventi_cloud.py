@@ -7,12 +7,14 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EVENTS = HERE.parent / "assets" / "data" / "events.json"
 INGEST = "coordinate eventi/ingest.py"
+AREE_RA = HERE / "ra_aree.txt"  # numeri delle citta di Resident Advisor, si crea da solo
 SOGLIA = 0.6  # sotto il 60% degli eventi futuri di partenza non si pubblica
 
 
@@ -36,6 +38,33 @@ def obbligatorio(*args, minuti=90):
         sys.exit("ERRORE in " + " ".join(args) + ": niente pubblicazione.")
 
 
+def prepara_aree_ra():
+    """Sul PC le citta stanno in config.bat. Qui si leggono da ra_aree.txt o si cercano una volta."""
+    if os.environ.get("RA_AREAS"):
+        return True
+    if not AREE_RA.exists():
+        import ra_trova_aree as ra
+        gte = date.today().isoformat() + "T00:00:00.000Z"
+        lte = date.fromordinal(date.today().toordinal() + 120).isoformat() + "T00:00:00.000Z"
+        if not ra.interroga_area(13, gte, lte, 0.6):  # 13 = Londra: se tace, la fonte e bloccata
+            return False
+        trovate, inizio = [], time.monotonic()
+        for area in range(1, 701):
+            if time.monotonic() - inizio > 45 * 60:
+                print("Ricerca citta interrotta per tempo: non salvo un elenco parziale.", flush=True)
+                return False
+            esito = ra.interroga_area(area, gte, lte, 0.6, tentativi=2)
+            if esito and esito[1] in ra.PAESI_EU_DEFAULT:
+                trovate.append(area)
+                print(f"  RA {area}: {esito[0]} ({esito[1]})", flush=True)
+        if not trovate:
+            return False
+        AREE_RA.write_text(",".join(map(str, trovate)) + "\n", encoding="utf-8")
+    os.environ["RA_AREAS"] = AREE_RA.read_text(encoding="utf-8").strip()
+    print("Citta Resident Advisor:", os.environ["RA_AREAS"], flush=True)
+    return True
+
+
 def main():
     prima = futuri()
     fonti = {
@@ -53,6 +82,9 @@ def main():
     for nome, passi in fonti.items():
         if nome in chiavi and not os.environ.get(chiavi[nome]):
             esito[nome] = "saltata: manca la chiave " + chiavi[nome]
+            continue
+        if nome == "Resident Advisor" and not prepara_aree_ra():
+            esito[nome] = "NON disponibile da questo server"
             continue
         inizio = futuri()
         ok = all(esegui(*passo, minuti=60) for passo in passi)
