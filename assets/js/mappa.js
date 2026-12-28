@@ -13,6 +13,7 @@
 
     var ALL = [];
     var map, cluster, countriesLayer = null, bordersOk = false;
+    var LIST_PAGE = 40;
     var level = "europa";              // europa | paese | dettaglio | zona
     var country = "", city = "";
     var cityCenters = {};              // "Paese|Citta" -> {lat,lng}
@@ -210,13 +211,9 @@
         return true;
     }
 
-    // Riserva da 19 MB caricata SOLO se events.json non risponde (es. apertura file://)
-    var loadFallbackScript = function(){return new Promise(function(res){if(Array.isArray(window.DPA_EVENTS_FALLBACK))return res(window.DPA_EVENTS_FALLBACK);var s=document.createElement('script');s.src='assets/js/events-data.js';s.onload=function(){res(window.DPA_EVENTS_FALLBACK||[]);};s.onerror=function(){res([]);};document.head.appendChild(s);});};
 
     function loadEvents() {
-        return fetch("assets/data/events.json")
-            .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
-            .catch(loadFallbackScript);
+        return window.DPA_caricaEventi();
     }
 
     function buildCityCenters() {
@@ -598,7 +595,13 @@
                 : tr("map.no_events", "Nessun evento con questi filtri.")) + "</p>";
             return;
         }
-        cont.innerHTML = list.map(cardHtml).join("");
+        // Le schede si aggiungono a blocchi: disegnarne migliaia insieme blocca i telefoni.
+        var mostrati = LIST_PAGE;
+        function disegna() {
+        cont.innerHTML = list.slice(0, mostrati).map(cardHtml).join("") + (mostrati < list.length
+            ? '<button type="button" class="btn btn-block list-more">' + esc(tr("ev.more_count", "Mostra altri eventi ({shown} di {total})", { shown: mostrati, total: list.length })) + "</button>" : "");
+        var altri = cont.querySelector(".list-more");
+        if (altri) altri.addEventListener("click", function () { var y = cont.scrollTop; mostrati += LIST_PAGE; disegna(); cont.scrollTop = y; });
         cont.querySelectorAll("[data-id]").forEach(function (el) {
             el.addEventListener("click", function () {
                 var ev = byId(el.getAttribute("data-id"));
@@ -606,6 +609,8 @@
                 focusEvent(ev, true);
             });
         });
+        }
+        disegna();
     }
 
     /* ---------- CONTROLLI ZONA (citta' + raggio) ---------- */

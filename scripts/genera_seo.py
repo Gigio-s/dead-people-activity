@@ -158,6 +158,46 @@ def write_sitemap() -> None:
     (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
 
 
+def write_web_events() -> None:
+    """Versione compatta per mappa, eventi e festival: una riga per evento, senza etichette ripetute.
+
+    Si legge con assets/js/eventi-dati.js. I campi di servizio restano solo in events.json.
+    """
+    events = json.loads((ROOT / "assets" / "data" / "events.json").read_text(encoding="utf-8"))
+    fields = ["id", "nome", "descrizione", "data", "data_fine", "ora", "paese", "paese_code", "regione",
+              "citta", "indirizzo", "locale", "lat", "lng", "artisti", "genere", "tipo", "prezzo",
+              "gratuito", "biglietti_url", "stato", "sponsorizzato", "fonte", "biglietti"]
+    repeated = {"paese", "paese_code", "regione", "citta", "locale", "indirizzo", "genere", "tipo", "stato", "fonte"}
+    values: list = []
+    index: dict[str, int] = {}
+    rows = []
+    for event in events:
+        if event.get("approvazione") == "rifiutato" or str(event.get("data_fine") or event.get("data") or "") < TODAY:
+            continue
+        row = []
+        for field in fields:
+            value = event.get(field)
+            if field in ("lat", "lng") and isinstance(value, float):
+                value = round(value, 5)
+            if field == "biglietti":
+                value = value if value and len(value) > 1 else None
+            if value in ("", [], {}, False):
+                value = None
+            if field in repeated and value is not None:
+                key = json.dumps(value, ensure_ascii=False)
+                if key not in index:
+                    index[key] = len(values)
+                    values.append(value)
+                value = index[key]
+            row.append(value)
+        while row and row[-1] is None:
+            row.pop()
+        rows.append(row)
+    payload = {"campi": fields, "ripetuti": sorted(repeated), "valori": values, "righe": rows}
+    (ROOT / "assets" / "data" / "events-web.json").write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def write_home_events() -> None:
     """File leggero per la home: numeri, prossimi eventi, punti mappa e paesi."""
     events = json.loads((ROOT / "assets" / "data" / "events.json").read_text(encoding="utf-8"))
@@ -243,6 +283,7 @@ def main() -> None:
     (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://deadpeopleactivity.com/sitemap.xml\n", encoding="utf-8")
     write_drunk_events()
     write_home_events()
+    write_web_events()
     write_sitemap()
     for filename in INDEXABLE:
         content = (ROOT / filename).read_text(encoding="utf-8")
