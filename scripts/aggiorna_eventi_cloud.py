@@ -59,6 +59,7 @@ def main():
         esito[nome] = ("ok" if ok else "NON disponibile") + f", {futuri() - inizio:+d} eventi"
 
     obbligatorio(INGEST, "--archivia-passati")
+    obbligatorio("filtro_tema.py", "--apply")
     obbligatorio("coordinate eventi/coordinate_eventi.py", "--apply")
     if not esegui("coordinate eventi/geocodifica_coordinate.py", "--apply", "--limit", "1500",
                   "--delay", "1.5", "--retry-incerti-giorni", "30", "--max-minuti", "100", minuti=120):
