@@ -2813,3 +2813,82 @@ a.footer-social-icon:hover, a.footer-social-icon:focus-visible { background: var
     #ev-radius { min-height: 44px; }
     body .ck-pref { min-height: 44px; }
 }
+
+/* ==========================================================================
+   PAGINA MAPPA SU TELEFONO: la mappa sta nella prima schermata.
+   Solo ordine e misure, lo stile resta quello del sito.
+   ========================================================================== */
+.map-search { margin-bottom: 20px; }
+.map-search-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.map-search-row .form-control { flex: 1; min-width: 220px; }
+@media (max-width: 620px) {
+    .map-page .map-intro { padding: 14px 0 0; }
+    .map-page .map-intro .container { display: flex; align-items: center; gap: 12px; }
+    .map-page .map-title { flex: 1; margin: 0; font-size: 1.6rem; }
+    .map-page .fullscreen-banner {
+        flex: 0 0 46px; width: 46px; height: 46px; margin: 0; padding: 0; gap: 0; letter-spacing: 0; justify-content: center;
+        border-width: 2px; box-shadow: 3px 3px 0 #000000; font-size: 0;
+    }
+    .map-page .fullscreen-banner .fb-ico { margin: 0; font-size: 1.3rem; line-height: 1; }
+    .map-page .fullscreen-banner .fb-ico:first-child { display: none; }
+
+    .map-page .map-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 5%; border-width: 2px 0; }
+    .map-page .map-toolbar > .container,
+    .map-page .map-toolbar-inner { display: contents; }
+    .map-page .view-switch { order: 1; flex: 1 0 100%; }
+    .map-page .near-btn { order: 2; flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
+    .map-page .filters-toggle { order: 3; flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 8px; font-size: 0.95rem; }
+    .map-page .map-filters { order: 4; flex: 1 0 100%; margin: 4px 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .map-page .map-filters .zona-controls,
+    .map-page .map-filters .btn-reset { grid-column: 1 / -1; }
+    .map-page .map-filters select,
+    .map-page .map-filters input[type="date"] { padding-left: 8px; padding-right: 4px; font-size: 16px; }
+    .map-page .map-notice { order: 5; flex: 1 0 100%; }
+    .map-page .map-breadcrumb { order: 6; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; }
+    .map-page .map-breadcrumb.is-root { display: none; }
+    .map-page .crumb { min-height: 36px; padding: 4px 8px; border-color: transparent; white-space: nowrap; }
+    .map-page .crumb:last-child { color: #ffffff; border-bottom: 2px solid var(--accent-color); }
+
+    .map-page .map-search { margin: 10px auto 0; }
+    .map-page .map-search-row { flex-wrap: nowrap; gap: 8px; }
+    .map-page .map-search-row .form-control { min-width: 0; height: 46px; padding: 8px 12px; }
+    .map-page .map-search-row .btn-reset { flex: 0 0 46px; width: 46px; min-height: 46px; margin: 0; padding: 0; font-size: 0; }
+    .map-page .map-search-row .btn-reset::before { content: "\00d7"; font-size: 1.5rem; line-height: 1; }
+
+    .map-page .map-quick-filters { width: 100%; margin: 8px 0 0; padding: 0 5%; border: 0; background: none; gap: 8px; scrollbar-width: none; }
+    .map-page .map-quick-filters::-webkit-scrollbar { display: none; }
+    .map-page .map-quick-filters .quick-filter { min-height: 44px; padding: 6px 11px; border-color: #555555; }
+
+    .map-page .map-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+    .map-page .map-canvas { height: 56vh; height: 56svh; min-height: 330px; box-shadow: none; }
+    .map-page .map-list-head { flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; }
+    .map-page .list-head-right { display: flex; flex-direction: column; align-items: flex-end; }
+    .map-page .events-list { padding: 8px; }
+    .map-page .ev-card { padding: 11px 12px; margin-bottom: 9px; }
+    .map-page .ev-card .ev-name { font-size: 1.15rem; margin: 4px 0; }
+    .map-page .ev-card .ev-tags { display: inline-flex; flex-wrap: wrap; margin: 6px 0 4px; }
+    .map-page .ev-card .ev-foot { font-family: var(--font-punk-body); font-size: 0.8rem; margin: 2px 0 0; }
+    .map-page .ev-card .ev-provider { font-size: 0.68rem; margin-top: 2px; }
+    .map-page .map-info { padding: 0 5% 10px; font-size: 0.85rem; color: var(--text-muted); }
+
+    /* Versione a schermo intero */
+    body.map-full .mf-title { display: none; }
+    body.map-page.map-full .map-toolbar { margin-top: 0; padding: 10px 5%; }
+    body.map-page.map-full .mf-searchbar { padding: 8px 0 0; }
+    body.map-full .mf-searchbar .search-row { flex-wrap: nowrap; gap: 8px; }
+    body.map-full .mf-searchbar .form-control { min-width: 0 !important; height: 46px; padding: 8px 12px; }
+    body.map-full .mf-searchbar .btn-reset { flex: 0 0 46px; width: 46px; min-height: 46px; padding: 0; font-size: 0; }
+    body.map-full .mf-searchbar .btn-reset::before { content: "\00d7"; font-size: 1.5rem; line-height: 1; }
+    body.map-full .map-layout { margin-top: 8px; }
+    body.map-full .map-canvas { height: 68vh; height: 68svh; min-height: 330px; }
+
+    /* Pulsanti fissi piu piccoli: non devono coprire le schede */
+    body.map-page .drunk-mode-fab {
+        display: flex; align-items: center; left: 12px; bottom: 16px; max-width: 150px;
+        min-height: 44px; padding: 4px 10px; border-width: 2px; box-shadow: 3px 3px 0 #ff2a2a;
+    }
+    body.map-page .drunk-mode-fab > span,
+    body.map-page .drunk-mode-fab > small { display: none; }
+    body.map-page .chatbot-fab { right: 12px; bottom: 14px; width: 52px; height: 52px; font-size: 1.2rem; }
+    body.map-page .back-to-top { right: 18px; bottom: 76px; }
+}

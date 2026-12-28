@@ -49,7 +49,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://deadpeopleactivity.com/#organization","name":"Dead People Activity","url":"https://deadpeopleactivity.com/","logo":"https://deadpeopleactivity.com/assets/img/dpa%20no%20sfondo.png","email":"info@deadpeopleactivity.com"},{"@type":"WebSite","@id":"https://deadpeopleactivity.com/#website","url":"https://deadpeopleactivity.com/","name":"Dead People Activity","description":"Mappa, calendario e storie delle scene musicali underground europee.","publisher":{"@id":"https://deadpeopleactivity.com/#organization"},"inLanguage":["it","en","es","ca","de","fr"]},{"@type":"WebPage","@id":"https://deadpeopleactivity.com/mappa.html#webpage","url":"https://deadpeopleactivity.com/mappa.html","name":"Mappa Eventi | Dead People Activity","description":"Mappa interattiva degli eventi underground in Europa: concerti, festival, DJ set e serate autogestite dal Regno Unito alla Russia europea.","isPartOf":{"@id":"https://deadpeopleactivity.com/#website"},"about":{"@id":"https://deadpeopleactivity.com/#organization"},"inLanguage":"it"}]}</script>
     <!-- SEO:END -->
 </head>
-<body class="page-map">
+<body class="page-map map-page">
     <header class="header">
         <div class="container nav-container">
             <a href="index.html" class="logo">Dead People <span>Activity</span></a>
@@ -167,9 +167,9 @@
     </div>
 
     <!-- BARRA DI RICERCA (artista / band / genere) sopra la mappa -->
-    <div class="container" style="margin-bottom:20px;">
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="q-search" class="form-control" style="flex:1; min-width:220px;" placeholder="Cerca artista, band, evento o genere in tutta Europa..." aria-label="Cerca per artista, band o genere">
+    <div class="container map-search">
+        <div class="map-search-row">
+            <input type="text" id="q-search" class="form-control" placeholder="Cerca artista, band, evento o genere in tutta Europa..." aria-label="Cerca per artista, band o genere">
             <button type="button" id="q-clear" class="btn-reset">Pulisci</button>
         </div>
     </div>

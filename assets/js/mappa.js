@@ -13,7 +13,8 @@
 
     var ALL = [];
     var map, cluster, countriesLayer = null, bordersOk = false;
-    var LIST_PAGE = 40;
+    var TELEFONO = window.matchMedia && window.matchMedia("(max-width: 620px)").matches;
+    var LIST_PAGE = TELEFONO ? 15 : 40;
     var level = "europa";              // europa | paese | dettaglio | zona
     var country = "", city = "";
     var cityCenters = {};              // "Paese|Citta" -> {lat,lng}
@@ -133,8 +134,19 @@
         refreshCurrent();
     });
 
+    // Su telefono la spiegazione va sotto l'elenco, cosi la mappa si vede subito.
+    function spostaIntro() {
+        var intro = document.querySelector(".map-page .map-intro"), layout = document.querySelector(".map-layout");
+        if (!TELEFONO || !intro || !layout) return;
+        var info = document.createElement("div");
+        info.className = "map-info";
+        intro.querySelectorAll("p").forEach(function (testo) { info.appendChild(testo); });
+        layout.parentNode.insertBefore(info, layout.nextSibling);
+    }
+
     function init() {
         if (!document.getElementById("map")) return;
+        spostaIntro();
         loadEvents().then(function (events) {
             ALL = Array.isArray(events) ? events : [];
             ALL.forEach(normalizzaPaese);   // uniforma i nomi paese (inglese -> italiano)
@@ -735,6 +747,7 @@
         if (level === "vicino") html += '<span class="crumb-sep">/</span><button class="crumb" data-level="vicino">' + tr("map.near_you", "Vicino a te") + '</button>';
         if (city) html += '<span class="crumb-sep">/</span><button class="crumb" data-level="zona">' + esc(city) + "</button>";
         bc.innerHTML = html;
+        bc.classList.toggle("is-root", !country && !city && level !== "vicino");
         bc.querySelectorAll(".crumb").forEach(function (c) {
             c.addEventListener("click", function () {
                 var lvl = c.getAttribute("data-level");
@@ -989,7 +1002,7 @@
         var tbInner = document.querySelector(".map-toolbar-inner");
         if (tbInner && !document.getElementById("btnNearMe")) {
             var nm = document.createElement("button");
-            nm.id = "btnNearMe"; nm.type = "button"; nm.className = "view-btn";
+            nm.id = "btnNearMe"; nm.type = "button"; nm.className = "view-btn near-btn";
             nm.textContent = tr("map.near_me", "📍 Vicino a me");
             nm.title = tr("map.near_me_title", "Mostra gli eventi vicino a te");
             nm.addEventListener("click", requestGeoNow);
